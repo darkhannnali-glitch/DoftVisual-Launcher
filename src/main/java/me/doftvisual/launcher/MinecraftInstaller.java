@@ -2,11 +2,17 @@ package me.doftvisual.launcher;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
-import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 public class MinecraftInstaller {
 
@@ -15,6 +21,8 @@ public class MinecraftInstaller {
 
     public static void checkVersion() {
         try {
+            System.out.println("Подключение к Mojang...");
+
             URL url = new URL(MANIFEST_URL);
 
             try (InputStreamReader reader = new InputStreamReader(
@@ -23,63 +31,66 @@ public class MinecraftInstaller {
                 JsonObject manifest =
                         JsonParser.parseReader(reader).getAsJsonObject();
 
-                for (com.google.gson.JsonElement element :
+                for (JsonElement element :
                         manifest.getAsJsonArray("versions")) {
 
                     JsonObject version = element.getAsJsonObject();
 
                     if (version.get("id").getAsString().equals("1.21.11")) {
+
                         System.out.println("Minecraft 1.21.11 найдена!");
 
-                        System.out.println("Ссылка на данные: "
-                                + version.get("url").getAsString());
+                        URL versionUrl = new URL(
+                                version.get("url").getAsString());
 
-                        try {
-                            URL versionUrl = new URL(version.get("url").getAsString());
+                        try (InputStreamReader versionReader =
+                                new InputStreamReader(
+                                        versionUrl.openStream(),
+                                        StandardCharsets.UTF_8)) {
 
-                            try (InputStreamReader versionReader = new InputStreamReader(
-                                    versionUrl.openStream(), StandardCharsets.UTF_8)) {
+                            JsonObject versionData =
+                                    JsonParser.parseReader(versionReader)
+                                            .getAsJsonObject();
 
-                                JsonObject versionData =
-                                        JsonParser.parseReader(versionReader).getAsJsonObject();
+                            String clientUrl = versionData
+                                    .getAsJsonObject("downloads")
+                                    .getAsJsonObject("client")
+                                    .get("url").getAsString();
 
-                                System.out.println("JSON Minecraft 1.21.11 успешно получен!");
+                            Path gameFolder = Paths.get(
+                                    System.getProperty("user.home"),
+                                    ".doftvisual",
+                                    "versions",
+                                    "1.21.11"
+                            );
 
-                                System.out.println("Основной файл: "
-                                        + versionData.get("downloads").getAsJsonObject()
-                                        .get("client").getAsJsonObject()
-                                        .get("url").getAsString());
+                            Files.createDirectories(gameFolder);
 
-                                String clientUrl = versionData.get("downloads")
-                                        .getAsJsonObject()
-                                        .get("client")
-                                        .getAsJsonObject()
-                                        .get("url").getAsString();
+                            System.out.println("Скачивание Minecraft...");
 
-                                java.nio.file.Path gameFolder =
-                                        java.nio.file.Paths.get(
-                                                System.getProperty("user.home"),
-                                                ".doftvisual", "versions", "1.21.11"
-                                        );
+                            try (InputStream input =
+                                    new URL(clientUrl).openStream()) {
 
-                                java.nio.file.Files.createDirectories(gameFolder);
-
-                                try (java.io.InputStream input =
-                                        new URL(clientUrl).openStream()) {
-
-                                    java.nio.file.Files.copy(
-                                            input,
-                                            gameFolder.resolve("client.jar"),
-                                            java.nio.file.StandardCopyOption.REPLACE_EXISTING
-                                    );
-                                }
-
-                                System.out.println("Minecraft client.jar скачан!");
+                                Files.copy(
+                                        input,
+                                        gameFolder.resolve("client.jar"),
+                                        StandardCopyOption.REPLACE_EXISTING
+                                );
                             }
 
-                        } catch (Exception ex) {
-                            System.out.println("Ошибка получения или скачивания: "
-                                    + ex.getMessage());
+                            System.out.println("client.jar скачан!");
+
+                            System.out.println(
+                                    "Подготовка библиотек Minecraft...");
+
+                            JsonArray libraries =
+                                    versionData.getAsJsonArray("libraries");
+
+                            System.out.println(
+                                    "Всего библиотек: " + libraries.size());
+
+                            System.out.println(
+                                    "Подготовка завершена!");
                         }
 
                         return;
@@ -91,6 +102,7 @@ public class MinecraftInstaller {
 
         } catch (Exception e) {
             System.out.println("Ошибка: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
