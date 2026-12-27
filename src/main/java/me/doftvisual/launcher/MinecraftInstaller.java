@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,17 +21,31 @@ public class MinecraftInstaller {
     private static final String MANIFEST_URL =
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
-    public static void checkVersion() {
+    private static String lastError = "";
+
+    public static String getLastError() {
+        return lastError;
+    }
+
+    public static boolean checkVersion() {
+        lastError = "";
+
         try {
             System.out.println("Подключение к Mojang...");
 
             URL url = new URL(MANIFEST_URL);
+            URLConnection connection = url.openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(30000);
 
             try (InputStreamReader reader = new InputStreamReader(
-                    url.openStream(), StandardCharsets.UTF_8)) {
+                    connection.getInputStream(),
+                    StandardCharsets.UTF_8)) {
 
                 JsonObject manifest =
                         JsonParser.parseReader(reader).getAsJsonObject();
+
+                boolean found = false;
 
                 for (JsonElement element :
                         manifest.getAsJsonArray("versions")) {
@@ -41,14 +56,21 @@ public class MinecraftInstaller {
                         continue;
                     }
 
+                    found = true;
                     System.out.println("Minecraft 1.21.11 найдена!");
 
                     URL versionUrl = new URL(
                             version.get("url").getAsString());
 
+                    URLConnection versionConnection =
+                            versionUrl.openConnection();
+
+                    versionConnection.setConnectTimeout(15000);
+                    versionConnection.setReadTimeout(30000);
+
                     try (InputStreamReader versionReader =
                             new InputStreamReader(
-                                    versionUrl.openStream(),
+                                    versionConnection.getInputStream(),
                                     StandardCharsets.UTF_8)) {
 
                         JsonObject versionData =
@@ -60,9 +82,8 @@ public class MinecraftInstaller {
                                 ".doftvisual"
                         );
 
-                        Path gameFolder = baseFolder.resolve(
-                                "versions/1.21.11"
-                        );
+                        Path gameFolder =
+                                baseFolder.resolve("versions/1.21.11");
 
                         Files.createDirectories(gameFolder);
 
@@ -214,8 +235,7 @@ public class MinecraftInstaller {
                                 continue;
                             }
 
-                            Files.createDirectories(
-                                    assetFile.getParent());
+                            Files.createDirectories(assetFile.getParent());
 
                             String assetUrl =
                                     "https://resources.download.minecraft.net/"
@@ -234,17 +254,27 @@ public class MinecraftInstaller {
                                 "Новых ресурсов скачано: " + assetsDownloaded);
 
                         System.out.println("Подготовка завершена!");
+                        return true;
                     }
-
-                    return;
                 }
 
-                System.out.println("Версия 1.21.11 не найдена.");
+                if (!found) {
+                    lastError = "Версия Minecraft 1.21.11 не найдена.";
+                    System.out.println(lastError);
+                    return false;
+                }
             }
 
         } catch (Exception e) {
-            System.out.println("Ошибка: " + e.getMessage());
+            lastError = e.getClass().getSimpleName()
+                    + ": " + e.getMessage();
+
+            System.out.println("Ошибка: " + lastError);
             e.printStackTrace();
+
+            return false;
         }
+
+        return false;
     }
 }
