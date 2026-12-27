@@ -19,18 +19,27 @@ public class MinecraftInstaller {
             try (InputStreamReader reader = new InputStreamReader(
                     url.openStream(), StandardCharsets.UTF_8)) {
 
-                JsonObject manifest = JsonParser.parseReader(reader).getAsJsonObject();
+                JsonObject manifest =
+                        JsonParser.parseReader(reader).getAsJsonObject();
 
-                System.out.println("DoftVisual: официальный список версий получен!");
+                for (com.google.gson.JsonElement element :
+                        manifest.getAsJsonArray("versions")) {
 
-                System.out.println(
-                        "Найдено версий: " +
-                        manifest.getAsJsonArray("versions").size()
-                );
+                    JsonObject version = element.getAsJsonObject();
+
+                    if (version.get("id").getAsString().equals("1.21.11")) {
+                        System.out.println("Minecraft 1.21.11 найдена!");
+                        System.out.println("Ссылка на данные: "
+                                + version.get("url").getAsString());
+                        return;
+                    }
+                }
+
+                System.out.println("Версия 1.21.11 не найдена.");
             }
 
         } catch (Exception e) {
-            System.out.println("Ошибка загрузки списка версий: " + e.getMessage());
+            System.out.println("Ошибка: " + e.getMessage());
         }
     }
 }
