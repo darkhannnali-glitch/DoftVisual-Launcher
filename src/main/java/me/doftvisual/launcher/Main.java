@@ -226,13 +226,33 @@ public class Main {
         play.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         play.addActionListener(e -> {
-    new Thread(() -> {
-        MinecraftInstaller.checkVersion();
+    play.setEnabled(false);
+    play.setText("ПОДГОТОВКА...");
 
-        javax.swing.SwingUtilities.invokeLater(() ->
-            JOptionPane.showMessageDialog(frame,
-                "Проверка Minecraft завершена! Подробности в консоли.")
-        );
+    new Thread(() -> {
+        boolean success = MinecraftInstaller.checkVersion();
+
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            play.setEnabled(true);
+            play.setText("PLAY");
+
+            if (success) {
+                JOptionPane.showMessageDialog(
+                    frame,
+                    "Файлы Minecraft успешно проверены!",
+                    "DoftVisual Launcher",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+            } else {
+                JOptionPane.showMessageDialog(
+                    frame,
+                    "Не удалось подготовить Minecraft:\n"
+                        + MinecraftInstaller.getLastError(),
+                    "Ошибка",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
     }).start();
 });
 
