@@ -144,56 +144,89 @@ public class Main {
     }
 
     static void showHome() {
-        content.removeAll();
+    content.removeAll();
+    content.setLayout(new BorderLayout());
 
-        JPanel home = new JPanel();
-        home.setBackground(BG);
-        home.setLayout(new BoxLayout(home, BoxLayout.Y_AXIS));
-        home.setBorder(BorderFactory.createEmptyBorder(90, 30, 60, 30));
+    JPanel home = new JPanel(new BorderLayout());
+    home.setBackground(new Color(12, 10, 22));
+    home.setBorder(BorderFactory.createEmptyBorder(35, 40, 35, 40));
 
-        JLabel welcome = new JLabel("WELCOME TO");
-        welcome.setForeground(Color.LIGHT_GRAY);
-        welcome.setFont(new Font("Arial", Font.BOLD, 20));
-        welcome.setAlignmentX(Component.CENTER_ALIGNMENT);
+    JPanel top = new JPanel(new BorderLayout());
+    top.setOpaque(false);
 
-        JLabel title = new JLabel("DOFTVISUAL");
-        title.setForeground(PURPLE);
-        title.setFont(new Font("Arial", Font.BOLD, 65));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+    JLabel status = new JLabel("● DOFTVISUAL CLIENT");
+    status.setForeground(new Color(180, 120, 255));
+    status.setFont(new Font("Arial", Font.BOLD, 14));
 
-        JLabel subtitle = new JLabel("PLAY  •  ENJOY  •  BE BETTER");
-        subtitle.setForeground(WHITE);
-        subtitle.setFont(new Font("Arial", Font.BOLD, 15));
-        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+    JLabel online = new JLabel("● ONLINE");
+    online.setForeground(new Color(100, 230, 140));
+    online.setFont(new Font("Arial", Font.BOLD, 13));
 
-        JButton play = new JButton("▶   PLAY");
-        play.setAlignmentX(Component.CENTER_ALIGNMENT);
-        play.setPreferredSize(new Dimension(270, 65));
-        play.setMaximumSize(new Dimension(270, 65));
-        play.setBackground(PURPLE);
-        play.setForeground(Color.WHITE);
-        play.setFont(new Font("Arial", Font.BOLD, 23));
-        play.setFocusPainted(false);
-        play.setBorderPainted(false);
-        play.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    top.add(status, BorderLayout.WEST);
+    top.add(online, BorderLayout.EAST);
 
-        play.addActionListener(e ->
-            JOptionPane.showMessageDialog(frame,
-                "Minecraft launch will be added later.")
-        );
+    JPanel center = new JPanel();
+    center.setOpaque(false);
+    center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
 
-        home.add(Box.createVerticalGlue());
-        home.add(welcome);
-        home.add(Box.createVerticalStrut(15));
-        home.add(title);
-        home.add(Box.createVerticalStrut(12));
-        home.add(subtitle);
-        home.add(Box.createVerticalStrut(55));
-        home.add(play);
-        home.add(Box.createVerticalGlue());
+    JLabel welcome = new JLabel("WELCOME BACK");
+    welcome.setForeground(Color.LIGHT_GRAY);
+    welcome.setFont(new Font("Arial", Font.BOLD, 17));
+    welcome.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        content.add(home, BorderLayout.CENTER);
-        content.revalidate();
-        content.repaint();
+    JLabel title = new JLabel("DOFTVISUAL");
+    title.setForeground(new Color(170, 95, 255));
+    title.setFont(new Font("Arial", Font.BOLD, 58));
+    title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    JLabel subtitle = new JLabel("YOUR MINECRAFT EXPERIENCE");
+    subtitle.setForeground(Color.WHITE);
+    subtitle.setFont(new Font("Arial", Font.BOLD, 14));
+    subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    JButton play = new JButton("▶   PLAY");
+    play.setAlignmentX(Component.CENTER_ALIGNMENT);
+    play.setPreferredSize(new Dimension(260, 60));
+    play.setMaximumSize(new Dimension(260, 60));
+    play.setBackground(new Color(145, 65, 245));
+    play.setForeground(Color.WHITE);
+    play.setFont(new Font("Arial", Font.BOLD, 22));
+    play.setFocusPainted(false);
+    play.setBorderPainted(false);
+    play.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+    play.addActionListener(e ->
+        JOptionPane.showMessageDialog(frame,
+            "Minecraft launch will be added later.")
+    );
+
+    center.add(Box.createVerticalGlue());
+    center.add(welcome);
+    center.add(Box.createVerticalStrut(12));
+    center.add(title);
+    center.add(Box.createVerticalStrut(10));
+    center.add(subtitle);
+    center.add(Box.createVerticalStrut(45));
+    center.add(play);
+    center.add(Box.createVerticalGlue());
+
+    JPanel bottom = new JPanel(new BorderLayout());
+    bottom.setOpaque(false);
+
+    JLabel version = new JLabel("VERSION 1.21.11");
+    version.setForeground(Color.GRAY);
+
+    JLabel motto = new JLabel("PLAY  •  ENJOY  •  BE BETTER");
+    motto.setForeground(new Color(170, 120, 220));
+
+    bottom.add(version, BorderLayout.WEST);
+    bottom.add(motto, BorderLayout.EAST);
+
+    home.add(top, BorderLayout.NORTH);
+    home.add(center, BorderLayout.CENTER);
+    home.add(bottom, BorderLayout.SOUTH);
+
+    content.add(home, BorderLayout.CENTER);
+    content.revalidate();
+    content.repaint();
     }
-}
