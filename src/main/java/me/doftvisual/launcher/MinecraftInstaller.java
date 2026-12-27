@@ -31,6 +31,26 @@ public class MinecraftInstaller {
                         System.out.println("Minecraft 1.21.11 найдена!");
                         System.out.println("Ссылка на данные: "
                                 + version.get("url").getAsString());
+
+                        try {
+                            URL versionUrl = new URL(version.get("url").getAsString());
+
+                            try (InputStreamReader versionReader = new InputStreamReader(
+                                    versionUrl.openStream(), StandardCharsets.UTF_8)) {
+
+                                JsonObject versionData =
+                                        JsonParser.parseReader(versionReader).getAsJsonObject();
+
+                                System.out.println("JSON Minecraft 1.21.11 успешно получен!");
+                                System.out.println("Основной файл: "
+                                        + versionData.get("downloads").getAsJsonObject()
+                                        .get("client").getAsJsonObject()
+                                        .get("url").getAsString());
+                            }
+                        } catch (Exception ex) {
+                            System.out.println("Ошибка получения JSON: " + ex.getMessage());
+                        }
+
                         return;
                     }
                 }
