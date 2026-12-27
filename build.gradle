@@ -1,0 +1,15 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.formdev:flatlaf:3.6.2'
+}
+
+application {
+    mainClass = 'me.doftvisual.launcher.Main'
+}
