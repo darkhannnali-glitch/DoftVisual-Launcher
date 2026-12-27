@@ -20,7 +20,7 @@ jar {
         attributes 'Main-Class': 'me.doftvisual.launcher.Main'
     }
 
-    from('src/main/resources') {
+    from('.') {
         include 'background.png'
     }
 }
