@@ -230,3 +230,4 @@ public class Main {
     content.revalidate();
     content.repaint();
     }
+}
