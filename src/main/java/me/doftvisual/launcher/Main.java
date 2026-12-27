@@ -225,10 +225,16 @@ public class Main {
         play.setAlignmentX(Component.CENTER_ALIGNMENT);
         play.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        play.addActionListener(e ->
+        play.addActionListener(e -> {
+    new Thread(() -> {
+        MinecraftInstaller.checkVersion();
+
+        javax.swing.SwingUtilities.invokeLater(() ->
             JOptionPane.showMessageDialog(frame,
-                "Minecraft launching will be added later.")
+                "Проверка Minecraft завершена! Подробности в консоли.")
         );
+    }).start();
+});
 
         play.addMouseListener(new MouseAdapter() {
             public void mouseEntered(MouseEvent e) {
