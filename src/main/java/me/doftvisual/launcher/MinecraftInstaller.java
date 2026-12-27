@@ -86,8 +86,46 @@ public class MinecraftInstaller {
                             JsonArray libraries =
                                     versionData.getAsJsonArray("libraries");
 
-                            System.out.println(
-                                    "Всего библиотек: " + libraries.size());
+                            Path librariesFolder = Paths.get(
+        System.getProperty("user.home"),
+        ".doftvisual",
+        "libraries"
+);
+
+int downloaded = 0;
+
+for (JsonElement libraryElement : libraries) {
+    JsonObject library = libraryElement.getAsJsonObject();
+
+    if (!library.has("downloads")) {
+        continue;
+    }
+
+    JsonObject downloads = library.getAsJsonObject("downloads");
+
+    if (!downloads.has("artifact")) {
+        continue;
+    }
+
+    JsonObject artifact = downloads.getAsJsonObject("artifact");
+
+    String libraryUrl = artifact.get("url").getAsString();
+    String libraryPath = artifact.get("path").getAsString();
+
+    Path destination = librariesFolder.resolve(libraryPath);
+
+    Files.createDirectories(destination.getParent());
+
+    try (InputStream input = new URL(libraryUrl).openStream()) {
+        Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    downloaded++;
+    System.out.println("Скачана библиотека: " + libraryPath);
+}
+
+System.out.println("Скачано библиотек: " + downloaded);
+                                    
 
                             System.out.println(
                                     "Подготовка завершена!");
