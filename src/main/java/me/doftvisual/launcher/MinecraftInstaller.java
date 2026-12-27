@@ -30,6 +30,7 @@ public class MinecraftInstaller {
 
                     if (version.get("id").getAsString().equals("1.21.11")) {
                         System.out.println("Minecraft 1.21.11 найдена!");
+
                         System.out.println("Ссылка на данные: "
                                 + version.get("url").getAsString());
 
@@ -43,13 +44,42 @@ public class MinecraftInstaller {
                                         JsonParser.parseReader(versionReader).getAsJsonObject();
 
                                 System.out.println("JSON Minecraft 1.21.11 успешно получен!");
+
                                 System.out.println("Основной файл: "
                                         + versionData.get("downloads").getAsJsonObject()
                                         .get("client").getAsJsonObject()
                                         .get("url").getAsString());
+
+                                String clientUrl = versionData.get("downloads")
+                                        .getAsJsonObject()
+                                        .get("client")
+                                        .getAsJsonObject()
+                                        .get("url").getAsString();
+
+                                java.nio.file.Path gameFolder =
+                                        java.nio.file.Paths.get(
+                                                System.getProperty("user.home"),
+                                                ".doftvisual", "versions", "1.21.11"
+                                        );
+
+                                java.nio.file.Files.createDirectories(gameFolder);
+
+                                try (java.io.InputStream input =
+                                        new URL(clientUrl).openStream()) {
+
+                                    java.nio.file.Files.copy(
+                                            input,
+                                            gameFolder.resolve("client.jar"),
+                                            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                                    );
+                                }
+
+                                System.out.println("Minecraft client.jar скачан!");
                             }
+
                         } catch (Exception ex) {
-                            System.out.println("Ошибка получения JSON: " + ex.getMessage());
+                            System.out.println("Ошибка получения или скачивания: "
+                                    + ex.getMessage());
                         }
 
                         return;
