@@ -146,6 +146,50 @@ try (InputStream input = new URL(assetIndexUrl).openStream()) {
 }
 
 System.out.println("Индекс ресурсов скачан!");
+                            JsonObject assetData;
+
+try (InputStreamReader assetReader = new InputStreamReader(
+        Files.newInputStream(indexFile), StandardCharsets.UTF_8)) {
+
+    assetData = JsonParser.parseReader(assetReader).getAsJsonObject();
+}
+
+JsonObject objects = assetData.getAsJsonObject("objects");
+
+Path objectsFolder = assetsFolder.resolve("objects");
+
+int assetsDownloaded = 0;
+
+for (String assetName : objects.keySet()) {
+    JsonObject asset = objects.getAsJsonObject(assetName);
+
+    String hash = asset.get("hash").getAsString();
+
+    String prefix = hash.substring(0, 2);
+
+    Path assetFile = objectsFolder.resolve(
+            prefix + "/" + hash
+    );
+
+    if (Files.exists(assetFile)) {
+        continue;
+    }
+
+    Files.createDirectories(assetFile.getParent());
+
+    String assetUrl = "https://resources.download.minecraft.net/"
+            + prefix + "/" + hash;
+
+    try (InputStream assetInput = new URL(assetUrl).openStream()) {
+        Files.copy(assetInput, assetFile);
+    }
+
+    assetsDownloaded++;
+
+    System.out.println("Скачан ресурс: " + assetName);
+}
+
+System.out.println("Скачано ресурсов: " + assetsDownloaded);
                                     
 
                             System.out.println(
