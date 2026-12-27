@@ -125,6 +125,27 @@ for (JsonElement libraryElement : libraries) {
 }
 
 System.out.println("Скачано библиотек: " + downloaded);
+                            JsonObject assetIndex = versionData.getAsJsonObject("assetIndex");
+
+String assetIndexUrl = assetIndex.get("url").getAsString();
+String assetIndexId = assetIndex.get("id").getAsString();
+
+Path assetsFolder = Paths.get(
+        System.getProperty("user.home"),
+        ".doftvisual",
+        "assets"
+);
+
+Path indexesFolder = assetsFolder.resolve("indexes");
+Files.createDirectories(indexesFolder);
+
+Path indexFile = indexesFolder.resolve(assetIndexId + ".json");
+
+try (InputStream input = new URL(assetIndexUrl).openStream()) {
+    Files.copy(input, indexFile, StandardCopyOption.REPLACE_EXISTING);
+}
+
+System.out.println("Индекс ресурсов скачан!");
                                     
 
                             System.out.println(
