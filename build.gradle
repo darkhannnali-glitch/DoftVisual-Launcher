@@ -19,4 +19,8 @@ jar {
     manifest {
         attributes 'Main-Class': 'me.doftvisual.launcher.Main'
     }
+
+    from('src/main/resources') {
+        include 'background.png'
+    }
 }
