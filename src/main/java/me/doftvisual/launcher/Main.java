@@ -3,20 +3,20 @@ package me.doftvisual.launcher;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import javax.swing.*;
-import javax.swing.border.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.*;
 
 public class Main {
 
     static final Color BG = new Color(12, 10, 20);
     static final Color PANEL = new Color(24, 19, 36);
     static final Color PURPLE = new Color(155, 75, 255);
-    static final Color WHITE = new Color(245, 240, 255);
+    static final Color TEXT = new Color(240, 235, 255);
+    static final Color MUTED = new Color(155, 145, 175);
 
     static JFrame frame;
     static JPanel content;
-    static String playerName = "";
+    static JButton activeButton;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -27,56 +27,44 @@ public class Main {
 
     static void createWindow() {
         frame = new JFrame("DoftVisual Launcher");
-        frame.setSize(1150, 720);
-        frame.setMinimumSize(new Dimension(950, 620));
+        frame.setSize(1100, 700);
+        frame.setMinimumSize(new Dimension(850, 550));
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
 
         JPanel sidebar = new JPanel();
+        sidebar.setPreferredSize(new Dimension(245, 700));
         sidebar.setBackground(PANEL);
-        sidebar.setPreferredSize(new Dimension(245, 0));
-sidebar.setBackground(new Color(17, 13, 29));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(new CompoundBorder(
-    new MatteBorder(0, 0, 0, 1, new Color(75, 42, 110)),
-    new EmptyBorder(30, 18, 25, 18)
-));
+        sidebar.setBorder(new EmptyBorder(25, 17, 25, 17));
 
         JLabel logo = new JLabel("DV");
-logo.setForeground(new Color(190, 65, 255));
-logo.setFont(new Font("Arial", Font.BOLD | Font.ITALIC, 56));
-logo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        
+        logo.setFont(new Font("Arial", Font.BOLD | Font.ITALIC, 56));
+        logo.setForeground(PURPLE);
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         JLabel brand = new JLabel("DOFTVISUAL");
-brand.setForeground(new Color(220, 205, 255));
-brand.setFont(new Font("Arial", Font.BOLD, 19));
-brand.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        
+        brand.setForeground(TEXT);
+        brand.setFont(new Font("Arial", Font.BOLD, 19));
+        brand.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subtitle = new JLabel("LAUNCHER");
+        subtitle.setForeground(MUTED);
+        subtitle.setFont(new Font("Arial", Font.BOLD, 11));
+        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         sidebar.add(logo);
         sidebar.add(brand);
-        JLabel subBrand = new JLabel("LAUNCHER");
-subBrand.setForeground(new Color(145, 110, 190));
-subBrand.setFont(new Font("Arial", Font.BOLD, 11));
-subBrand.setAlignmentX(Component.LEFT_ALIGNMENT);
-sidebar.add(subBrand);
-        sidebar.add(Box.createVerticalStrut(50));
+        sidebar.add(subtitle);
+        sidebar.add(Box.createVerticalStrut(45));
 
-        addMenu(sidebar, "HOME");
-        addMenu(sidebar, "VERSIONS");
-        addMenu(sidebar, "SETTINGS");
-        addMenu(sidebar, "PROFILE");
-        addMenu(sidebar, "NEWS");
-addMenu(sidebar, "ABOUT");
-
-        sidebar.add(Box.createVerticalGlue());
-
-        JLabel footer = new JLabel("DOFTVISUAL  •  2026");
-        footer.setForeground(Color.GRAY);
-        sidebar.add(footer);
+        addMenu(sidebar, "HOME", "HOME");
+        addMenu(sidebar, "VERSIONS", "VERSIONS");
+        addMenu(sidebar, "SETTINGS", "SETTINGS");
+        addMenu(sidebar, "PROFILE", "PROFILE");
+        addMenu(sidebar, "NEWS", "NEWS");
+        addMenu(sidebar, "ABOUT", "ABOUT");
 
         content = new JPanel(new BorderLayout());
         content.setBackground(BG);
@@ -84,290 +72,231 @@ addMenu(sidebar, "ABOUT");
         frame.add(sidebar, BorderLayout.WEST);
         frame.add(content, BorderLayout.CENTER);
 
-        showHome();
+        showPage("HOME");
         frame.setVisible(true);
     }
 
-    static void addMenu(JPanel panel, String name) {
-        JButton b = new JButton("   " + name);
-        b.setMaximumSize(new Dimension(210, 54));
-b.setPreferredSize(new Dimension(210, 54));
-        b.setAlignmentX(Component.LEFT_ALIGNMENT);
-        b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setFont(new Font("Arial", Font.BOLD, 15));
-        b.setForeground(WHITE);
-        b.setBackground(new Color(30, 21, 45));
-        b.setBorder(new EmptyBorder(12, 10, 12, 10));
-        b.setFocusPainted(false);
-        b.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    static void addMenu(JPanel sidebar, String name, String page) {
+        JButton button = new JButton(name);
+        button.setMaximumSize(new Dimension(210, 54));
+        button.setPreferredSize(new Dimension(210, 54));
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setForeground(TEXT);
+        button.setBackground(new Color(30, 21, 45));
+        button.setFocusPainted(false);
+        button.setBorder(new EmptyBorder(0, 20, 0, 0));
 
-        b.addActionListener(e -> showPage(name));
-
-        b.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                b.setBackground(new Color(55, 32, 82));
+        button.addActionListener(e -> {
+            if (activeButton != null) {
+                activeButton.setBackground(new Color(30, 21, 45));
             }
-            public void mouseExited(MouseEvent e) {
-                b.setBackground(PANEL);
-            }
+            activeButton = button;
+            button.setBackground(new Color(75, 38, 115));
+            showPage(page);
         });
 
-        panel.add(b);
-        panel.add(Box.createVerticalStrut(10));
+        sidebar.add(button);
+        sidebar.add(Box.createVerticalStrut(10));
     }
 
-    static void showPage(String name) {
+    static void showPage(String page) {
         content.removeAll();
 
-        if (name.equals("HOME")) {
+        if (page.equals("HOME")) {
             showHome();
-            return;
+        } else if (page.equals("VERSIONS")) {
+            showVersions();
+        } else if (page.equals("SETTINGS")) {
+            showSettings();
+        } else if (page.equals("PROFILE")) {
+            showProfile();
+        } else {
+            showSimplePage(page);
         }
 
-        JPanel page = new JPanel();
-        page.setBackground(BG);
-        page.setBorder(new EmptyBorder(40, 40, 40, 40));
-        page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
-
-        JLabel title = new JLabel(name);
-        title.setForeground(PURPLE);
-        title.setFont(new Font("Arial", Font.BOLD, 34));
-        page.add(title);
-        page.add(Box.createVerticalStrut(30));
-
-        if (name.equals("PROFILE")) {
-            JLabel label = new JLabel("PLAYER NICKNAME");
-            label.setForeground(WHITE);
-            page.add(label);
-            page.add(Box.createVerticalStrut(10));
-
-            JTextField input = new JTextField(playerName, 20);
-            input.setMaximumSize(new Dimension(350, 45));
-            page.add(input);
-            page.add(Box.createVerticalStrut(15));
-
-            JButton save = new JButton("SAVE NICKNAME");
-            save.addActionListener(e -> {
-                playerName = input.getText().trim();
-                JOptionPane.showMessageDialog(frame,
-                    playerName.isEmpty() ? "Enter a nickname first." :
-                    "Nickname saved: " + playerName);
-            });
-            page.add(save);
-
-        } else if (name.equals("VERSIONS")) {
-            JLabel label = new JLabel("MINECRAFT VERSION");
-            label.setForeground(WHITE);
-            page.add(label);
-
-            JComboBox<String> versions = new JComboBox<>(
-                new String[]{"1.21.11", "1.21.4", "1.20.1", "1.16.5"});
-            versions.setMaximumSize(new Dimension(300, 40));
-            page.add(versions);
-
-            page.add(Box.createVerticalStrut(20));
-            JLabel loader = new JLabel("MOD LOADER");
-            loader.setForeground(WHITE);
-            page.add(loader);
-
-            JComboBox<String> loaders = new JComboBox<>(
-                new String[]{"Fabric", "Vanilla"});
-            loaders.setMaximumSize(new Dimension(300, 40));
-            page.add(loaders);
-
-        } else if (name.equals("SETTINGS")) {
-            JCheckBox music = new JCheckBox("Enable launcher sounds");
-            JCheckBox updates = new JCheckBox("Check for updates");
-            music.setOpaque(false);
-            updates.setOpaque(false);
-            music.setForeground(WHITE);
-            updates.setForeground(WHITE);
-            updates.setSelected(true);
-            page.add(music);
-            page.add(updates);
-        }
-
-        content.add(page, BorderLayout.CENTER);
         content.revalidate();
         content.repaint();
     }
 
     static void showHome() {
-        content.removeAll();
-
         JPanel home = new JPanel(new BorderLayout(20, 20));
         home.setBackground(BG);
-        home.setBorder(new EmptyBorder(30, 35, 30, 35));
+        home.setBorder(new EmptyBorder(40, 40, 35, 40));
 
-        JLabel top = new JLabel("DOFTVISUAL  /  HOME");
-        top.setForeground(PURPLE);
-        top.setFont(new Font("Arial", Font.BOLD, 15));
-        home.add(top, BorderLayout.NORTH);
+        JPanel hero = new JPanel();
+        hero.setBackground(new Color(28, 19, 45));
+        hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
+        hero.setBorder(new EmptyBorder(45, 35, 45, 35));
 
-        JPanel center = new JPanel();
-        center.setBackground(PANEL);
-        center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
-        center.setBorder(new CompoundBorder(
-            new LineBorder(new Color(75, 42, 110), 2, true),
-            new EmptyBorder(20, 20, 20, 20)
-        ));
+        JLabel welcome = new JLabel("WELCOME TO");
+        welcome.setForeground(MUTED);
+        welcome.setFont(new Font("Arial", Font.BOLD, 15));
 
-        JLabel title = new JLabel("MINECRAFT WORLD");
-        title.setForeground(WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 32));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel title = new JLabel("DoftVisual");
+        title.setForeground(TEXT);
+        title.setFont(new Font("Arial", Font.BOLD, 48));
 
-        JLabel subtitle = new JLabel("YOUR ADVENTURE STARTS HERE");
-        subtitle.setForeground(PURPLE);
-        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JPanel characters = new CharacterPanel();
-        characters.setPreferredSize(new Dimension(650, 260));
-        characters.setMaximumSize(new Dimension(700, 260));
-        characters.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel player = new JLabel(
-            playerName.isEmpty() ? "PLAYER: NOT SET" : "PLAYER: " + playerName
+        JLabel description = new JLabel(
+            "Your Minecraft experience starts here."
         );
-        player.setForeground(WHITE);
-        player.setFont(new Font("Arial", Font.BOLD, 15));
-        player.setAlignmentX(Component.CENTER_ALIGNMENT);
+        description.setForeground(MUTED);
+        description.setFont(new Font("Arial", Font.PLAIN, 15));
 
-        JButton play = new JButton("▶   PLAY");
+        JButton play = new JButton("CHECK MINECRAFT FILES");
         play.setBackground(PURPLE);
         play.setForeground(Color.WHITE);
-        play.setFont(new Font("Arial", Font.BOLD, 23));
+        play.setFont(new Font("Arial", Font.BOLD, 14));
         play.setFocusPainted(false);
-        play.setBorder(new EmptyBorder(15, 65, 15, 65));
-        play.setAlignmentX(Component.CENTER_ALIGNMENT);
-        play.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        play.setBorder(new EmptyBorder(16, 25, 16, 25));
+        play.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         play.addActionListener(e -> {
-    play.setEnabled(false);
-    play.setText("ПОДГОТОВКА...");
-
-    new Thread(() -> {
-        boolean success = MinecraftInstaller.checkVersion();
-
-        javax.swing.SwingUtilities.invokeLater(() -> {
-            play.setEnabled(true);
-            play.setText("PLAY");
+            boolean success = MinecraftInstaller.checkVersion();
 
             if (success) {
                 JOptionPane.showMessageDialog(
                     frame,
-                    "Файлы Minecraft успешно проверены!",
-                    "DoftVisual Launcher",
-                    JOptionPane.INFORMATION_MESSAGE
+                    "Файлы Minecraft успешно проверены!"
                 );
             } else {
                 JOptionPane.showMessageDialog(
                     frame,
-                    "Не удалось подготовить Minecraft:\n"
-                        + MinecraftInstaller.getLastError(),
+                    MinecraftInstaller.getLastError(),
                     "Ошибка",
                     JOptionPane.ERROR_MESSAGE
                 );
             }
         });
-    }).start();
-});
 
-        play.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                play.setBackground(new Color(185, 110, 255));
-            }
-            public void mouseExited(MouseEvent e) {
-                play.setBackground(PURPLE);
-            }
-        });
+        hero.add(welcome);
+        hero.add(Box.createVerticalStrut(12));
+        hero.add(title);
+        hero.add(Box.createVerticalStrut(12));
+        hero.add(description);
+        hero.add(Box.createVerticalStrut(30));
+        hero.add(play);
 
-        center.add(Box.createVerticalGlue());
-        center.add(title);
-        center.add(Box.createVerticalStrut(8));
-        center.add(subtitle);
-        center.add(Box.createVerticalStrut(20));
-        center.add(characters);
-        center.add(Box.createVerticalStrut(15));
-        center.add(player);
-        center.add(Box.createVerticalStrut(20));
-        center.add(play);
-        center.add(Box.createVerticalGlue());
+        JPanel bottom = new JPanel(new GridLayout(1, 2, 20, 0));
+        bottom.setBackground(BG);
 
-        home.add(center, BorderLayout.CENTER);
+        bottom.add(createCard(
+            "LATEST NEWS",
+            "News and updates will appear here."
+        ));
 
-        JLabel bottom = new JLabel("DOFTVISUAL LAUNCHER  •  MINECRAFT");
-        bottom.setForeground(Color.GRAY);
-        home.add(bottom, BorderLayout.SOUTH);
+        bottom.add(createCard(
+            "GAME VERSION",
+            "Minecraft 1.21.11"
+        ));
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(0, 20));
+        bottomPanel.setBackground(BG);
+        bottomPanel.add(bottom, BorderLayout.CENTER);
+
+        JLabel footer = new JLabel("DOFTVISUAL LAUNCHER  •  BETA");
+        footer.setForeground(MUTED);
+        footer.setFont(new Font("Arial", Font.BOLD, 11));
+        bottomPanel.add(footer, BorderLayout.SOUTH);
+
+        home.add(hero, BorderLayout.CENTER);
+        home.add(bottomPanel, BorderLayout.SOUTH);
 
         content.add(home, BorderLayout.CENTER);
-        content.revalidate();
-        content.repaint();
     }
 
-    static class CharacterPanel extends JPanel {
-        CharacterPanel() {
-            setOpaque(false);
-        }
+    static JPanel createCard(String heading, String text) {
+        JPanel card = new JPanel();
+        card.setBackground(PANEL);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(new EmptyBorder(22, 22, 22, 22));
 
-        protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            Graphics2D g = (Graphics2D) graphics.create();
+        JLabel title = new JLabel(heading);
+        title.setForeground(PURPLE);
+        title.setFont(new Font("Arial", Font.BOLD, 13));
 
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON);
+        JLabel description = new JLabel(text);
+        description.setForeground(TEXT);
+        description.setFont(new Font("Arial", Font.PLAIN, 14));
 
-            g.setColor(new Color(35, 20, 55));
-            g.fillRoundRect(0, 0, getWidth(), getHeight(), 25, 25);
+        card.add(title);
+        card.add(Box.createVerticalStrut(12));
+        card.add(description);
 
-            g.setColor(new Color(100, 50, 160));
-            g.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 25, 25);
+        return card;
+    }
 
-            // Steve
-            drawCharacter(g, 90, 65, new Color(35, 120, 190),
-                new Color(190, 130, 90));
+    static void showVersions() {
+        JPanel panel = createPagePanel();
 
-            // Alex
-            drawCharacter(g, 230, 65, new Color(40, 160, 90),
-                new Color(210, 150, 100));
+        addHeading(panel, "VERSIONS");
+        addText(panel, "Minecraft version: 1.21.11");
+        addText(panel, "Loader: Vanilla");
+        addText(panel, "More versions coming soon.");
 
-            // Creeper
-            g.setColor(new Color(40, 180, 70));
-            g.fillRect(410, 105, 65, 90);
-            g.setColor(Color.BLACK);
-            g.fillRect(422, 125, 12, 12);
-            g.fillRect(450, 125, 12, 12);
-            g.fillRect(435, 145, 15, 28);
+        content.add(panel, BorderLayout.CENTER);
+    }
 
-            // Enderman
-            g.setColor(new Color(15, 10, 25));
-            g.fillRect(535, 75, 35, 120);
-            g.fillRect(525, 35, 55, 55);
-            g.setColor(new Color(200, 70, 255));
-            g.fillRect(535, 55, 12, 6);
-            g.fillRect(557, 55, 12, 6);
+    static void showSettings() {
+        JPanel panel = createPagePanel();
 
-            g.dispose();
-        }
+        addHeading(panel, "SETTINGS");
 
-        void drawCharacter(Graphics2D g, int x, int y,
-                           Color clothes, Color skin) {
-            g.setColor(skin);
-            g.fillRect(x, y, 65, 65);
+        JCheckBox fullscreen = new JCheckBox("Fullscreen");
+        fullscreen.setForeground(TEXT);
+        fullscreen.setBackground(BG);
+        panel.add(fullscreen);
 
-            g.setColor(new Color(80, 45, 25));
-            g.fillRect(x, y, 65, 17);
+        JCheckBox closeLauncher = new JCheckBox("Close launcher after starting");
+        closeLauncher.setForeground(TEXT);
+        closeLauncher.setBackground(BG);
+        panel.add(closeLauncher);
 
-            g.setColor(Color.BLACK);
-            g.fillRect(x+14, y+27, 9, 9);
-            g.fillRect(x+43, y+27, 9, 9);
+        content.add(panel, BorderLayout.CENTER);
+    }
 
-            g.setColor(clothes);
-            g.fillRect(x, y+65, 65, 65);
+    static void showProfile() {
+        JPanel panel = createPagePanel();
 
-            g.setColor(new Color(35, 30, 55));
-            g.fillRect(x+5, y+130, 24, 45);
-            g.fillRect(x+37, y+130, 24, 45);
-        }
+        addHeading(panel, "PROFILE");
+        addText(panel, "Minecraft account");
+        addText(panel, "Official Microsoft authentication is not connected.");
+
+        content.add(panel, BorderLayout.CENTER);
+    }
+
+    static void showSimplePage(String name) {
+        JPanel panel = createPagePanel();
+        addHeading(panel, name);
+        addText(panel, "This section is coming soon.");
+
+        content.add(panel, BorderLayout.CENTER);
+    }
+
+    static JPanel createPagePanel() {
+        JPanel panel = new JPanel();
+        panel.setBackground(BG);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(new EmptyBorder(40, 40, 40, 40));
+        return panel;
+    }
+
+    static void addHeading(JPanel panel, String text) {
+        JLabel label = new JLabel(text);
+        label.setForeground(TEXT);
+        label.setFont(new Font("Arial", Font.BOLD, 32));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+        panel.add(Box.createVerticalStrut(25));
+    }
+
+    static void addText(JPanel panel, String text) {
+        JLabel label = new JLabel(text);
+        label.setForeground(MUTED);
+        label.setFont(new Font("Arial", Font.PLAIN, 15));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+        panel.add(Box.createVerticalStrut(15));
     }
 }
