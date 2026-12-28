@@ -1,10 +1,13 @@
+
 package me.doftvisual.launcher;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.InputStream;
 
 public class Main {
 
@@ -124,7 +127,6 @@ public class Main {
 
         top.add(welcome, BorderLayout.NORTH);
         top.add(status, BorderLayout.SOUTH);
-
         home.add(top, BorderLayout.NORTH);
 
         JPanel center = new JPanel();
@@ -160,7 +162,6 @@ public class Main {
         center.add(description);
         center.add(Box.createVerticalStrut(35));
         center.add(play);
-
         center.add(Box.createVerticalGlue());
 
         home.add(center, BorderLayout.CENTER);
@@ -168,12 +169,10 @@ public class Main {
         JPanel bottom = new JPanel(new GridLayout(1, 2, 15, 0));
         bottom.setOpaque(false);
         bottom.setPreferredSize(new Dimension(0, 95));
-
         bottom.add(createInfoCard("LATEST NEWS", "Welcome to DoftVisual!"));
         bottom.add(createInfoCard("GAME VERSION", "Minecraft 1.21.11"));
 
         home.add(bottom, BorderLayout.SOUTH);
-
         return home;
     }
 
@@ -229,30 +228,46 @@ public class Main {
 
         page.add(top, BorderLayout.NORTH);
         page.add(center, BorderLayout.CENTER);
-
         return page;
     }
 
     static class BackgroundPanel extends JPanel {
 
+        private Image background;
+
         BackgroundPanel() {
             setOpaque(true);
+
+            try (InputStream stream =
+                    Main.class.getResourceAsStream("/background.png")) {
+
+                if (stream != null) {
+                    background = ImageIO.read(stream);
+                } else {
+                    System.out.println("background.png not found!");
+                }
+
+            } catch (Exception e) {
+                System.out.println("Cannot load background: " + e.getMessage());
+            }
         }
 
+        @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
 
             Graphics2D g2 = (Graphics2D) g.create();
 
-            g2.setPaint(new GradientPaint(
-                    0, 0, new Color(35, 15, 60),
-                    getWidth(), getHeight(), BG
-            ));
+            if (background != null) {
+                g2.drawImage(background, 0, 0,
+                        getWidth(), getHeight(), this);
+            } else {
+                g2.setColor(BG);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+            }
 
+            g2.setColor(new Color(10, 5, 20, 100));
             g2.fillRect(0, 0, getWidth(), getHeight());
-
-            g2.setColor(new Color(100, 30, 170, 35));
-            g2.fillOval(getWidth() / 2 - 180, 100, 400, 400);
 
             g2.dispose();
         }
@@ -298,7 +313,8 @@ public class Main {
 
                 repaint();
 
-                if ((entering && glow >= 1f) || (!entering && glow <= 0f)) {
+                if ((entering && glow >= 1f) ||
+                        (!entering && glow <= 0f)) {
                     ((Timer) e.getSource()).stop();
                 }
             });
@@ -306,6 +322,7 @@ public class Main {
             animation.start();
         }
 
+        @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
 
@@ -315,7 +332,6 @@ public class Main {
             );
 
             int alpha = 35 + (int) (glow * 100);
-
             g2.setColor(new Color(155, 75, 255, alpha));
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
 
@@ -324,10 +340,10 @@ public class Main {
                     getWidth(), getHeight(), new Color(105, 40, 200)
             ));
 
-            g2.fillRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 14, 14);
+            g2.fillRoundRect(2, 2,
+                    getWidth() - 4, getHeight() - 4, 14, 14);
 
             g2.dispose();
-
             super.paintComponent(g);
         }
     }
