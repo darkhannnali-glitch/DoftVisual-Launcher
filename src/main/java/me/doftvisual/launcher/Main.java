@@ -95,7 +95,6 @@ public class Main {
             if (activeButton != null) {
                 activeButton.setBackground(new Color(30, 21, 45));
             }
-
             activeButton = button;
             button.setBackground(new Color(75, 38, 115));
             showPage(page);
@@ -160,40 +159,38 @@ public class Main {
 
             SwingWorker<Boolean, Void> worker =
                 new SwingWorker<Boolean, Void>() {
+                    protected Boolean doInBackground() {
+                        return MinecraftInstaller.checkVersion();
+                    }
 
-                protected Boolean doInBackground() {
-                    return MinecraftInstaller.checkVersion();
-                }
+                    protected void done() {
+                        play.setEnabled(true);
+                        play.setText("PREPARE GAME FILES");
 
-                protected void done() {
-                    play.setEnabled(true);
-                    play.setText("PREPARE GAME FILES");
-
-                    try {
-                        if (get()) {
+                        try {
+                            if (get()) {
+                                JOptionPane.showMessageDialog(
+                                    frame,
+                                    "Minecraft files prepared successfully!"
+                                );
+                            } else {
+                                JOptionPane.showMessageDialog(
+                                    frame,
+                                    MinecraftInstaller.getLastError(),
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                                );
+                            }
+                        } catch (Exception ex) {
                             JOptionPane.showMessageDialog(
                                 frame,
-                                "Minecraft files prepared successfully!"
-                            );
-                        } else {
-                            JOptionPane.showMessageDialog(
-                                frame,
-                                MinecraftInstaller.getLastError(),
+                                ex.getMessage(),
                                 "Error",
                                 JOptionPane.ERROR_MESSAGE
                             );
                         }
-                    } catch (Exception ex) {
-                        JOptionPane.showMessageDialog(
-                            frame,
-                            ex.getMessage(),
-                            "Error",
-                            JOptionPane.ERROR_MESSAGE
-                        );
                     }
-                }
-            };
-
+                };
             worker.execute();
         });
 
@@ -208,43 +205,30 @@ public class Main {
 
         JPanel cards = new JPanel(new GridLayout(1, 2, 18, 0));
         cards.setBackground(BG);
-
-        cards.add(createCard(
-            "LATEST NEWS",
-            "Updates coming soon."
-        ));
-
-        cards.add(createCard(
-            "GAME VERSION",
-            "Minecraft 1.21.11"
-        ));
+        cards.add(createCard("LATEST NEWS", "Updates coming soon."));
+        cards.add(createCard("GAME VERSION", "Minecraft 1.21.11"));
 
         JPanel bottom = new JPanel(new BorderLayout(0, 15));
         bottom.setBackground(BG);
         bottom.add(cards, BorderLayout.CENTER);
 
-        JLabel footer = new JLabel(
-            "DOFTVISUAL LAUNCHER  |  BETA"
-        );
+        JLabel footer = new JLabel("DOFTVISUAL LAUNCHER  |  BETA");
         footer.setForeground(MUTED);
         footer.setFont(new Font("Arial", Font.BOLD, 11));
         bottom.add(footer, BorderLayout.SOUTH);
 
         home.add(hero, BorderLayout.CENTER);
         home.add(bottom, BorderLayout.SOUTH);
-
         content.add(home, BorderLayout.CENTER);
     }
 
     static class BackgroundPanel extends JPanel {
-
         private BufferedImage background;
 
         BackgroundPanel() {
             try {
                 InputStream input =
                     Main.class.getResourceAsStream("/background.png");
-
                 if (input != null) {
                     background = ImageIO.read(input);
                     input.close();
@@ -252,13 +236,11 @@ public class Main {
             } catch (Exception e) {
                 System.out.println("Background loading error: " + e);
             }
-
             setOpaque(false);
         }
 
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
-
             Graphics2D g = (Graphics2D) graphics.create();
 
             g.setRenderingHint(
@@ -278,122 +260,16 @@ public class Main {
 
             g.setColor(new Color(8, 5, 18, 145));
             g.fillRect(0, 0, w, h);
-
             g.setColor(new Color(100, 35, 160, 35));
             g.fillRect(0, 0, w, h);
-
             g.dispose();
         }
     }
 
     static class GlowButton extends JButton {
-
-    private float glow = 0f;
-    private boolean hovered = false;
-    private final Timer animation;
-
-    GlowButton(String text) {
-        super(text);
-
-        setFont(new Font("Arial", Font.BOLD, 14));
-        setForeground(Color.WHITE);
-        setPreferredSize(new Dimension(230, 55));
-        setMaximumSize(new Dimension(260, 55));
-        setBorderPainted(false);
-        setContentAreaFilled(false);
-        setFocusPainted(false);
-        setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        animation = new Timer(20, e -> {
-            if (hovered && glow < 1f) {
-                glow = Math.min(1f, glow + 0.08f);
-            } else if (!hovered && glow > 0f) {
-                glow = Math.max(0f, glow - 0.08f);
-            }
-
-            repaint();
-
-            if ((hovered && glow >= 1f)
-                    || (!hovered && glow <= 0f)) {
-                animation.stop();
-            }
-        });
-
-        addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                hovered = true;
-                animation.start();
-            }
-
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                hovered = false;
-                animation.start();
-            }
-        });
-    }
-
-    protected void paintComponent(Graphics graphics) {
-        Graphics2D g = (Graphics2D) graphics.create();
-
-        g.setRenderingHint(
-            RenderingHints.KEY_ANTIALIASING,
-            RenderingHints.VALUE_ANTIALIAS_ON
-        );
-
-        int w = getWidth();
-        int h = getHeight();
-
-        int alpha = (int) (35 + glow * 100);
-
-        // Фиолетовое свечение
-        for (int i = 3; i >= 0; i--) {
-            g.setColor(new Color(
-                165, 75, 255,
-                Math.max(0, alpha - i * 18)
-            ));
-
-            g.fillRoundRect(
-                5 - i * 2,
-                5 - i * 2,
-                w - 10 + i * 4,
-                h - 10 + i * 4,
-                20 + i * 4,
-                20 + i * 4
-            );
-        }
-
-        // Градиент кнопки
-        GradientPaint gradient = new GradientPaint(
-            0, 0,
-            new Color(
-                190 + (int)(glow * 25),
-                100 + (int)(glow * 25),
-                255
-            ),
-            w, h,
-            new Color(105, 40, 205)
-        );
-
-        g.setPaint(gradient);
-        g.fillRoundRect(5, 5, w - 10, h - 10, 18, 18);
-
-        // Текст
-        g.setFont(getFont());
-        g.setColor(isEnabled()
-            ? Color.WHITE
-            : new Color(190, 180, 200));
-
-        FontMetrics fm = g.getFontMetrics();
-
-        int textX = (w - fm.stringWidth(getText())) / 2;
-        int textY = (h - fm.getHeight()) / 2
-                    + fm.getAscent();
-
-        g.drawString(getText(), textX, textY);
-
-        g.dispose();
-    }
-    }
+        private float glow = 0f;
+        private boolean hovered = false;
+        private final Timer animation;
 
         GlowButton(String text) {
             super(text);
@@ -405,11 +281,37 @@ public class Main {
             setContentAreaFilled(false);
             setFocusPainted(false);
             setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+            animation = new Timer(20, e -> {
+                if (hovered && glow < 1f) {
+                    glow = Math.min(1f, glow + 0.08f);
+                } else if (!hovered && glow > 0f) {
+                    glow = Math.max(0f, glow - 0.08f);
+                }
+
+                repaint();
+
+                if ((hovered && glow >= 1f)
+                        || (!hovered && glow <= 0f)) {
+                    animation.stop();
+                }
+            });
+
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                public void mouseEntered(java.awt.event.MouseEvent e) {
+                    hovered = true;
+                    animation.start();
+                }
+
+                public void mouseExited(java.awt.event.MouseEvent e) {
+                    hovered = false;
+                    animation.start();
+                }
+            });
         }
 
         protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
-
             g.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON
@@ -417,20 +319,43 @@ public class Main {
 
             int w = getWidth();
             int h = getHeight();
+            int alpha = (int) (35 + glow * 100);
 
-            g.setColor(new Color(155, 75, 255, 65));
-            g.fillRoundRect(0, 0, w, h, 18, 18);
+            for (int i = 3; i >= 0; i--) {
+                g.setColor(new Color(
+                    165, 75, 255, Math.max(0, alpha - i * 18)
+                ));
+                g.fillRoundRect(
+                    5 - i * 2, 5 - i * 2,
+                    w - 10 + i * 4, h - 10 + i * 4,
+                    20 + i * 4, 20 + i * 4
+                );
+            }
 
             GradientPaint gradient = new GradientPaint(
-                0, 0, new Color(190, 100, 255),
-                w, h, new Color(105, 40, 205)
+                0, 0,
+                new Color(
+                    190 + (int)(glow * 25),
+                    100 + (int)(glow * 25),
+                    255
+                ),
+                w, h,
+                new Color(105, 40, 205)
             );
 
             g.setPaint(gradient);
-            g.fillRoundRect(5, 5, w - 10, h - 10, 15, 15);
+            g.fillRoundRect(5, 5, w - 10, h - 10, 18, 18);
 
+            g.setFont(getFont());
+            g.setColor(isEnabled()
+                ? Color.WHITE
+                : new Color(190, 180, 200));
+
+            FontMetrics fm = g.getFontMetrics();
+            int textX = (w - fm.stringWidth(getText())) / 2;
+            int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g.drawString(getText(), textX, textY);
             g.dispose();
-            super.paintComponent(graphics);
         }
     }
 
@@ -451,7 +376,6 @@ public class Main {
         card.add(title);
         card.add(Box.createVerticalStrut(12));
         card.add(text);
-
         return card;
     }
 
