@@ -288,6 +288,113 @@ public class Main {
 
     static class GlowButton extends JButton {
 
+    private float glow = 0f;
+    private boolean hovered = false;
+    private final Timer animation;
+
+    GlowButton(String text) {
+        super(text);
+
+        setFont(new Font("Arial", Font.BOLD, 14));
+        setForeground(Color.WHITE);
+        setPreferredSize(new Dimension(230, 55));
+        setMaximumSize(new Dimension(260, 55));
+        setBorderPainted(false);
+        setContentAreaFilled(false);
+        setFocusPainted(false);
+        setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        animation = new Timer(20, e -> {
+            if (hovered && glow < 1f) {
+                glow = Math.min(1f, glow + 0.08f);
+            } else if (!hovered && glow > 0f) {
+                glow = Math.max(0f, glow - 0.08f);
+            }
+
+            repaint();
+
+            if ((hovered && glow >= 1f)
+                    || (!hovered && glow <= 0f)) {
+                animation.stop();
+            }
+        });
+
+        addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                hovered = true;
+                animation.start();
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                hovered = false;
+                animation.start();
+            }
+        });
+    }
+
+    protected void paintComponent(Graphics graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+
+        g.setRenderingHint(
+            RenderingHints.KEY_ANTIALIASING,
+            RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        int w = getWidth();
+        int h = getHeight();
+
+        int alpha = (int) (35 + glow * 100);
+
+        // Фиолетовое свечение
+        for (int i = 3; i >= 0; i--) {
+            g.setColor(new Color(
+                165, 75, 255,
+                Math.max(0, alpha - i * 18)
+            ));
+
+            g.fillRoundRect(
+                5 - i * 2,
+                5 - i * 2,
+                w - 10 + i * 4,
+                h - 10 + i * 4,
+                20 + i * 4,
+                20 + i * 4
+            );
+        }
+
+        // Градиент кнопки
+        GradientPaint gradient = new GradientPaint(
+            0, 0,
+            new Color(
+                190 + (int)(glow * 25),
+                100 + (int)(glow * 25),
+                255
+            ),
+            w, h,
+            new Color(105, 40, 205)
+        );
+
+        g.setPaint(gradient);
+        g.fillRoundRect(5, 5, w - 10, h - 10, 18, 18);
+
+        // Текст
+        g.setFont(getFont());
+        g.setColor(isEnabled()
+            ? Color.WHITE
+            : new Color(190, 180, 200));
+
+        FontMetrics fm = g.getFontMetrics();
+
+        int textX = (w - fm.stringWidth(getText())) / 2;
+        int textY = (h - fm.getHeight()) / 2
+                    + fm.getAscent();
+
+        g.drawString(getText(), textX, textY);
+
+        g.dispose();
+    }
+    }
+
         GlowButton(String text) {
             super(text);
             setFont(new Font("Arial", Font.BOLD, 14));
