@@ -35,26 +35,42 @@ public class Main {
 
         JPanel sidebar = new JPanel();
         sidebar.setBackground(PANEL);
-        sidebar.setPreferredSize(new Dimension(220, 0));
+        sidebar.setPreferredSize(new Dimension(245, 0));
+sidebar.setBackground(new Color(17, 13, 29));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(new EmptyBorder(30, 18, 25, 18));
+        sidebar.setBorder(new CompoundBorder(
+    new MatteBorder(0, 0, 0, 1, new Color(75, 42, 110)),
+    new EmptyBorder(30, 18, 25, 18)
+));
 
         JLabel logo = new JLabel("DV");
-        logo.setForeground(PURPLE);
-        logo.setFont(new Font("Arial", Font.BOLD, 44));
-
+logo.setForeground(new Color(190, 65, 255));
+logo.setFont(new Font("Arial", Font.BOLD | Font.ITALIC, 56));
+logo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
+        
         JLabel brand = new JLabel("DOFTVISUAL");
-        brand.setForeground(WHITE);
-        brand.setFont(new Font("Arial", Font.BOLD, 17));
+brand.setForeground(new Color(220, 205, 255));
+brand.setFont(new Font("Arial", Font.BOLD, 19));
+brand.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
+        
 
         sidebar.add(logo);
         sidebar.add(brand);
+        JLabel subBrand = new JLabel("LAUNCHER");
+subBrand.setForeground(new Color(145, 110, 190));
+subBrand.setFont(new Font("Arial", Font.BOLD, 11));
+subBrand.setAlignmentX(Component.LEFT_ALIGNMENT);
+sidebar.add(subBrand);
         sidebar.add(Box.createVerticalStrut(50));
 
         addMenu(sidebar, "HOME");
         addMenu(sidebar, "VERSIONS");
         addMenu(sidebar, "SETTINGS");
         addMenu(sidebar, "PROFILE");
+        addMenu(sidebar, "NEWS");
+addMenu(sidebar, "ABOUT");
 
         sidebar.add(Box.createVerticalGlue());
 
@@ -74,12 +90,13 @@ public class Main {
 
     static void addMenu(JPanel panel, String name) {
         JButton b = new JButton("   " + name);
-        b.setMaximumSize(new Dimension(190, 48));
+        b.setMaximumSize(new Dimension(210, 54));
+b.setPreferredSize(new Dimension(210, 54));
         b.setAlignmentX(Component.LEFT_ALIGNMENT);
         b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setFont(new Font("Arial", Font.BOLD, 14));
+        b.setFont(new Font("Arial", Font.BOLD, 15));
         b.setForeground(WHITE);
-        b.setBackground(PANEL);
+        b.setBackground(new Color(30, 21, 45));
         b.setBorder(new EmptyBorder(12, 10, 12, 10));
         b.setFocusPainted(false);
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
