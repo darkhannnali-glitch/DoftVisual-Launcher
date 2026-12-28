@@ -19,6 +19,7 @@ public class Main {
     JFrame frame;
     JPanel content;
     CardLayout cardLayout;
+    JButton activeButton;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -54,59 +55,97 @@ public class Main {
 
     JPanel createSidebar() {
         JPanel side = new JPanel();
-        side.setPreferredSize(new Dimension(210, 0));
-        side.setBackground(new Color(15, 10, 25));
-        side.setBorder(new EmptyBorder(25, 15, 20, 15));
+        side.setPreferredSize(new Dimension(220, 0));
+        side.setBackground(new Color(13, 8, 23));
+        side.setBorder(new EmptyBorder(25, 12, 20, 12));
         side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
 
-        JLabel logo = new JLabel("D V");
-        logo.setFont(new Font("Arial", Font.BOLD, 34));
+        JLabel logo = new JLabel("DV");
+        logo.setFont(new Font("Arial", Font.BOLD, 38));
         logo.setForeground(PURPLE);
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel subtitle = new JLabel("DOFTVISUAL");
-        subtitle.setForeground(Color.GRAY);
+        subtitle.setForeground(new Color(180, 155, 210));
         subtitle.setFont(new Font("Arial", Font.BOLD, 11));
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         side.add(logo);
-        side.add(Box.createVerticalStrut(4));
+        side.add(Box.createVerticalStrut(5));
         side.add(subtitle);
         side.add(Box.createVerticalStrut(45));
 
-        addMenuButton(side, "HOME");
-        addMenuButton(side, "VERSIONS");
-        addMenuButton(side, "SETTINGS");
-        addMenuButton(side, "PROFILE");
-        addMenuButton(side, "NEWS");
-        addMenuButton(side, "ABOUT");
+        addMenuButton(side, "⌂", "HOME");
+        addMenuButton(side, "◇", "VERSIONS");
+        addMenuButton(side, "⚙", "SETTINGS");
+        addMenuButton(side, "♙", "PROFILE");
+        addMenuButton(side, "▤", "NEWS");
+        addMenuButton(side, "ⓘ", "ABOUT");
 
         side.add(Box.createVerticalGlue());
 
         JLabel version = new JLabel("DOFTVISUAL  •  1.0");
-        version.setForeground(Color.GRAY);
+        version.setForeground(new Color(135, 115, 160));
         version.setFont(new Font("Arial", Font.PLAIN, 10));
         version.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         side.add(version);
 
         return side;
     }
 
-    void addMenuButton(JPanel side, String name) {
-        JButton button = new JButton(name);
-        button.setMaximumSize(new Dimension(180, 43));
+    void addMenuButton(JPanel side, String icon, String name) {
+        JButton button = new JButton(icon + "     " + name);
+
+        button.setMaximumSize(new Dimension(195, 48));
+        button.setPreferredSize(new Dimension(195, 48));
+        button.setMinimumSize(new Dimension(195, 48));
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setForeground(TEXT);
         button.setBackground(PANEL);
         button.setFocusPainted(false);
-        button.setBorder(new EmptyBorder(10, 18, 10, 18));
-        button.setFont(new Font("Arial", Font.BOLD, 12));
+        button.setBorder(new EmptyBorder(10, 17, 10, 10));
+        button.setFont(new Font("Arial", Font.BOLD, 13));
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        button.addActionListener(e -> cardLayout.show(content, name));
+        button.addActionListener(e -> {
+            cardLayout.show(content, name);
+            setActiveButton(button);
+        });
+
+        button.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) {
+                if (button != activeButton) {
+                    button.setBackground(new Color(48, 29, 70));
+                }
+            }
+
+            public void mouseExited(MouseEvent e) {
+                if (button != activeButton) {
+                    button.setBackground(PANEL);
+                }
+            }
+        });
 
         side.add(button);
-        side.add(Box.createVerticalStrut(10));
+        side.add(Box.createVerticalStrut(9));
+
+        if (name.equals("HOME")) {
+            setActiveButton(button);
+        }
+    }
+
+    void setActiveButton(JButton button) {
+        if (activeButton != null) {
+            activeButton.setBackground(PANEL);
+            activeButton.setForeground(TEXT);
+        }
+
+        activeButton = button;
+        activeButton.setBackground(new Color(105, 35, 190));
+        activeButton.setForeground(Color.WHITE);
     }
 
     JPanel createHome() {
@@ -127,6 +166,7 @@ public class Main {
 
         top.add(welcome, BorderLayout.NORTH);
         top.add(status, BorderLayout.SOUTH);
+
         home.add(top, BorderLayout.NORTH);
 
         JPanel center = new JPanel();
@@ -141,14 +181,14 @@ public class Main {
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel description = new JLabel("A new way to experience Minecraft.");
-        description.setForeground(new Color(210, 195, 230));
+        description.setForeground(new Color(230, 210, 255));
         description.setFont(new Font("Arial", Font.PLAIN, 15));
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        GlowButton play = new GlowButton("PREPARE GAME FILES");
+        GlowButton play = new GlowButton("▶   PREPARE GAME FILES");
         play.setAlignmentX(Component.CENTER_ALIGNMENT);
-        play.setPreferredSize(new Dimension(250, 55));
-        play.setMaximumSize(new Dimension(250, 55));
+        play.setPreferredSize(new Dimension(270, 58));
+        play.setMaximumSize(new Dimension(270, 58));
 
         play.addActionListener(e -> JOptionPane.showMessageDialog(
                 frame,
@@ -169,10 +209,12 @@ public class Main {
         JPanel bottom = new JPanel(new GridLayout(1, 2, 15, 0));
         bottom.setOpaque(false);
         bottom.setPreferredSize(new Dimension(0, 95));
-        bottom.add(createInfoCard("LATEST NEWS", "Welcome to DoftVisual!"));
-        bottom.add(createInfoCard("GAME VERSION", "Minecraft 1.21.11"));
+
+        bottom.add(createInfoCard("◈   LATEST NEWS", "Welcome to DoftVisual!"));
+        bottom.add(createInfoCard("◆   GAME VERSION", "Minecraft 1.21.11"));
 
         home.add(bottom, BorderLayout.SOUTH);
+
         return home;
     }
 
@@ -228,6 +270,7 @@ public class Main {
 
         page.add(top, BorderLayout.NORTH);
         page.add(center, BorderLayout.CENTER);
+
         return page;
     }
 
@@ -332,6 +375,7 @@ public class Main {
             );
 
             int alpha = 35 + (int) (glow * 100);
+
             g2.setColor(new Color(155, 75, 255, alpha));
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
 
