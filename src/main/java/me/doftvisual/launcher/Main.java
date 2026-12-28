@@ -5,7 +5,9 @@ import com.formdev.flatlaf.FlatDarkLaf;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.geom.*;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import java.io.InputStream;
 
 public class Main {
 
@@ -13,7 +15,7 @@ public class Main {
     static final Color PANEL = new Color(24, 17, 38);
     static final Color PURPLE = new Color(165, 75, 255);
     static final Color TEXT = new Color(245, 240, 255);
-    static final Color MUTED = new Color(155, 145, 175);
+    static final Color MUTED = new Color(180, 170, 195);
 
     static JFrame frame;
     static JPanel content;
@@ -93,6 +95,7 @@ public class Main {
             if (activeButton != null) {
                 activeButton.setBackground(new Color(30, 21, 45));
             }
+
             activeButton = button;
             button.setBackground(new Color(75, 38, 115));
             showPage(page);
@@ -124,63 +127,28 @@ public class Main {
     static void showHome() {
         JPanel home = new JPanel(new BorderLayout(20, 20));
         home.setBackground(BG);
-        home.setBorder(new EmptyBorder(35, 35, 30, 35));
+        home.setBorder(new EmptyBorder(25, 25, 25, 25));
 
-        JPanel hero = new JPanel() {
-            protected void paintComponent(Graphics graphics) {
-                super.paintComponent(graphics);
-                Graphics2D g = (Graphics2D) graphics.create();
-
-                g.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-                );
-
-                GradientPaint gradient = new GradientPaint(
-                    0, 0, new Color(45, 20, 75),
-                    getWidth(), getHeight(),
-                    new Color(17, 12, 29)
-                );
-
-                g.setPaint(gradient);
-                g.fillRoundRect(
-                    0, 0, getWidth(), getHeight(), 25, 25
-                );
-
-                g.setColor(new Color(155, 75, 255, 35));
-                g.fillOval(
-                    getWidth() - 260, -100, 300, 300
-                );
-
-                g.setColor(new Color(190, 110, 255, 25));
-                g.fillOval(
-                    getWidth() - 190, 80, 220, 220
-                );
-
-                g.dispose();
-            }
-        };
-
-        hero.setOpaque(false);
+        BackgroundPanel hero = new BackgroundPanel();
         hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
-        hero.setBorder(new EmptyBorder(45, 40, 40, 40));
+        hero.setBorder(new EmptyBorder(45, 35, 40, 35));
 
         JLabel welcome = new JLabel("WELCOME TO DOFTVISUAL");
-        welcome.setForeground(PURPLE);
+        welcome.setForeground(new Color(205, 145, 255));
         welcome.setFont(new Font("Arial", Font.BOLD, 14));
 
         JLabel title = new JLabel("Your game.");
         title.setForeground(TEXT);
-        title.setFont(new Font("Arial", Font.BOLD, 48));
+        title.setFont(new Font("Arial", Font.BOLD, 46));
 
         JLabel title2 = new JLabel("Your experience.");
-        title2.setForeground(PURPLE);
-        title2.setFont(new Font("Arial", Font.BOLD, 42));
+        title2.setForeground(new Color(200, 130, 255));
+        title2.setFont(new Font("Arial", Font.BOLD, 38));
 
         JLabel description = new JLabel(
             "A new way to experience Minecraft."
         );
-        description.setForeground(MUTED);
+        description.setForeground(TEXT);
         description.setFont(new Font("Arial", Font.PLAIN, 15));
 
         GlowButton play = new GlowButton("PREPARE GAME FILES");
@@ -268,6 +236,56 @@ public class Main {
         content.add(home, BorderLayout.CENTER);
     }
 
+    static class BackgroundPanel extends JPanel {
+
+        private BufferedImage background;
+
+        BackgroundPanel() {
+            try {
+                InputStream input =
+                    Main.class.getResourceAsStream("/background.png");
+
+                if (input != null) {
+                    background = ImageIO.read(input);
+                    input.close();
+                }
+            } catch (Exception e) {
+                System.out.println("Background loading error: " + e);
+            }
+
+            setOpaque(false);
+        }
+
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+
+            Graphics2D g = (Graphics2D) graphics.create();
+
+            g.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR
+            );
+
+            int w = getWidth();
+            int h = getHeight();
+
+            if (background != null) {
+                g.drawImage(background, 0, 0, w, h, null);
+            } else {
+                g.setColor(new Color(35, 15, 55));
+                g.fillRect(0, 0, w, h);
+            }
+
+            g.setColor(new Color(8, 5, 18, 145));
+            g.fillRect(0, 0, w, h);
+
+            g.setColor(new Color(100, 35, 160, 35));
+            g.fillRect(0, 0, w, h);
+
+            g.dispose();
+        }
+    }
+
     static class GlowButton extends JButton {
 
         GlowButton(String text) {
@@ -293,7 +311,7 @@ public class Main {
             int w = getWidth();
             int h = getHeight();
 
-            g.setColor(new Color(155, 75, 255, 45));
+            g.setColor(new Color(155, 75, 255, 65));
             g.fillRoundRect(0, 0, w, h, 18, 18);
 
             GradientPaint gradient = new GradientPaint(
